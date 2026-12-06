@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-poliklinika}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poliklinika_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-databases.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-poliklinika}"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  specialists:
+    build:
+      context: .
+      dockerfile: services/specialists/Dockerfile
+    environment:
+      DATABASE_URL: ${SPECIALISTS_DATABASE_URL:-postgresql+psycopg://poliklinika:poliklinika_dev@postgres:5432/specialists}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+    expose:
+      - "8000"
+
+  notifications:
+    build:
+      context: .
+      dockerfile: services/notifications/Dockerfile
+    environment:
+      DATABASE_URL: ${NOTIFICATIONS_DATABASE_URL:-postgresql+psycopg://poliklinika:poliklinika_dev@postgres:5432/notifications}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+    expose:
+      - "8000"
+
+  appointments:
+    build:
+      context: .
+      dockerfile: services/appointments/Dockerfile
+    environment:
+      DATABASE_URL: ${APPOINTMENTS_DATABASE_URL:-postgresql+psycopg://poliklinika:poliklinika_dev@postgres:5432/appointments}
+      SPECIALISTS_SERVICE_URL: ${SPECIALISTS_SERVICE_URL:-http://specialists:8000}
+      NOTIFICATIONS_SERVICE_URL: ${NOTIFICATIONS_SERVICE_URL:-http://notifications:8000}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-dev-only-change-me}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@poliklinika.test}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      specialists:
+        condition: service_started
+      notifications:
+        condition: service_started
+    networks:
+      - internal
+    expose:
+      - "8000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-8090}:80"
+    depends_on:
+      - specialists
+      - appointments
+      - notifications
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+
+networks:
+  internal:
+    driver: bridge

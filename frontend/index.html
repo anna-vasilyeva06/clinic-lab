@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Поликлиника</title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="brand">
+        <div class="brand__mark">Поликлиника</div>
+        <h1>Запись к врачу</h1>
+        <p>Выберите врача и удобное время. Для подтверждения записи нужен аккаунт.</p>
+      </header>
+
+      <nav class="topbar">
+        <div class="topbar__links">
+          <button type="button" class="nav-link" data-view="booking">Запись к врачу</button>
+          <button type="button" class="nav-link" data-view="cabinet">Личный кабинет</button>
+          <button type="button" class="nav-link" data-view="admin" id="nav-admin" hidden>Админка</button>
+        </div>
+        <div class="topbar__guest" id="guest-actions">
+          <button type="button" class="nav-link" id="nav-login">Войти</button>
+          <button type="button" class="nav-link" id="nav-register">Регистрация</button>
+        </div>
+        <div class="topbar__user" id="user-chip" hidden>
+          <span id="user-name"></span>
+          <button type="button" class="button button--ghost" id="logout-btn">Выйти</button>
+        </div>
+      </nav>
+
+      <div id="toast" hidden></div>
+
+      <section class="view" id="view-auth">
+        <div class="panel auth-card">
+          <h2 id="auth-title">Вход в аккаунт</h2>
+          <div class="auth-toggle">
+            <button type="button" id="show-login" class="nav-link is-active">Войти</button>
+            <button type="button" id="show-register" class="nav-link">Зарегистрироваться</button>
+          </div>
+
+          <form id="login-form" class="form">
+            <label>
+              Email
+              <input type="email" id="login-email" autocomplete="email" required />
+            </label>
+            <label>
+              Пароль
+              <input type="password" id="login-password" autocomplete="current-password" required />
+            </label>
+            <button class="button button--primary" type="submit">Войти</button>
+          </form>
+
+          <form id="register-form" class="form" hidden>
+            <label>
+              ФИО
+              <input type="text" id="register-name" maxlength="120" autocomplete="name" required />
+            </label>
+            <label>
+              Номер телефона
+              <input type="tel" id="register-phone" maxlength="32" autocomplete="tel" required />
+            </label>
+            <label>
+              Email
+              <input type="email" id="register-email" maxlength="120" autocomplete="email" required />
+            </label>
+            <label>
+              Пароль
+              <input type="password" id="register-password" minlength="3" autocomplete="new-password" required />
+            </label>
+            <button class="button button--primary" type="submit">Создать аккаунт</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" id="view-booking" hidden>
+        <ol class="steps" aria-label="Шаги записи">
+          <li class="steps__item is-active" data-step="1">Выбор врача</li>
+          <li class="steps__item" data-step="2">Выбор времени</li>
+          <li class="steps__item" data-step="3">Подтверждение записи</li>
+        </ol>
+
+        <main class="layout layout--booking">
+          <section class="panel" id="step-doctors">
+            <div class="panel__head">
+              <h2>Специалисты</h2>
+              <div class="panel__hint" id="doctors-count">загрузка</div>
+            </div>
+            <div id="specialists" class="specialists">
+              <div class="empty">Загрузка списка врачей</div>
+            </div>
+          </section>
+
+          <section class="panel" id="step-slots">
+            <div class="panel__head">
+              <h2>Доступное время для записи</h2>
+              <div class="panel__hint" id="slots-hint">Сначала выберите врача</div>
+            </div>
+            <div id="slot-days" class="day-tabs" hidden></div>
+            <div id="slots" class="slots">
+              <div class="empty">Свободные окна появятся здесь</div>
+            </div>
+          </section>
+
+          <section class="panel panel--accent span-2" id="step-confirm">
+            <div class="panel__head">
+              <h2>Подтверждение</h2>
+              <div class="panel__hint">проверьте данные и запишитесь</div>
+            </div>
+
+            <div class="summary" id="booking-summary">
+              <div class="summary__row">
+                <span>Пациент</span>
+                <strong id="summary-patient">не указан</strong>
+              </div>
+              <div class="summary__row">
+                <span>Врач</span>
+                <strong id="summary-doctor">не выбран</strong>
+              </div>
+              <div class="summary__row">
+                <span>Специальность</span>
+                <strong id="summary-specialty">—</strong>
+              </div>
+              <div class="summary__row">
+                <span>Кабинет</span>
+                <strong id="summary-office">—</strong>
+              </div>
+              <div class="summary__row">
+                <span>Дата и время</span>
+                <strong id="summary-time">не выбрано</strong>
+              </div>
+            </div>
+
+            <div id="booking-auth-notice" class="notice notice--warn">
+              <strong>Без регистрации записаться нельзя.</strong>
+              <span>
+                Создайте аккаунт или войдите, чтобы указать свои ФИО и телефон
+                и подтвердить запись к врачу.
+              </span>
+              <div class="actions">
+                <button type="button" class="button button--primary" data-auth-open="register">
+                  Зарегистрироваться
+                </button>
+                <button type="button" class="button button--ghost" data-auth-open="login">
+                  Войти
+                </button>
+              </div>
+            </div>
+
+            <form id="booking-form" class="form" hidden>
+              <label>
+                ФИО пациента
+                <input type="text" name="patient_name" id="patient-name" maxlength="120" required />
+              </label>
+              <label>
+                Номер телефона
+                <input type="tel" name="patient_phone" id="patient-phone" maxlength="32" required />
+              </label>
+              <input type="hidden" name="appointment_reference" id="appointment-ref" />
+              <div class="actions">
+                <button class="button button--primary" type="submit" id="book-btn" disabled>
+                  Записаться
+                </button>
+              </div>
+              <p class="form-note">При необходимости запись можно отменить в личном кабинете.</p>
+            </form>
+          </section>
+        </main>
+      </section>
+
+      <section class="view" id="view-cabinet" hidden>
+        <div class="panel profile-panel" id="profile-box"></div>
+        <div class="layout">
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Мои записи</h2>
+
+            </div>
+            <div id="my-appointments" class="list">
+              <div class="empty">Пока нет записей</div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel__head">
+              <h2>Уведомления</h2>
+              <div class="panel__hint">сначала новые</div>
+            </div>
+            <div id="cabinet-notifications" class="list notifications-box"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-admin" hidden>
+        <div class="admin-tabs">
+          <button type="button" class="nav-link is-active" data-admin-tab="specialists" id="admin-tab-specialists">
+            Специалисты
+          </button>
+          <button type="button" class="nav-link" data-admin-tab="clients" id="admin-tab-clients">
+            Клиенты
+          </button>
+        </div>
+
+        <div id="admin-specialists">
+          <div class="layout">
+            <section class="panel">
+              <div class="panel__head"><h2 id="specialist-form-title">Добавить специалиста</h2></div>
+              <form id="specialist-form" class="form">
+                <label>
+                  ФИО
+                  <input type="text" id="spec-name" maxlength="120" required />
+                </label>
+                <label>
+                  Специальность (код)
+                  <input type="text" id="spec-specialty" placeholder="therapist" required />
+                </label>
+                <label>
+                  Кабинет
+                  <input type="text" id="spec-office" placeholder="101" required />
+                </label>
+                <label>
+                  Статус
+                  <select id="spec-status">
+                    <option value="active">принимает запись</option>
+                    <option value="on_leave">отпуск</option>
+                    <option value="disabled">отключён</option>
+                  </select>
+                </label>
+                <div class="actions">
+                  <button id="specialist-submit" class="button button--primary" type="submit">Добавить</button>
+                  <button id="specialist-cancel-edit" class="button button--ghost" type="button" hidden>Отмена</button>
+                </div>
+              </form>
+            </section>
+            <section class="panel">
+              <div class="panel__head">
+                <h2>Список специалистов</h2>
+
+              </div>
+              <div id="specialist-list" class="list"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="admin-clients" hidden>
+          <div class="layout">
+            <section class="panel">
+              <div class="panel__head"><h2>Добавить клиента</h2></div>
+              <form id="client-form" class="form">
+                <label>
+                  ФИО
+                  <input type="text" id="client-name" maxlength="120" required />
+                </label>
+                <label>
+                  Номер телефона
+                  <input type="tel" id="client-phone" maxlength="32" required />
+                </label>
+                <label>
+                  Email
+                  <input type="email" id="client-email" maxlength="120" required />
+                </label>
+                <label>
+                  Пароль (от 8 символов)
+                  <input type="password" id="client-password" minlength="8" required />
+                </label>
+                <button class="button button--primary" type="submit">Добавить</button>
+              </form>
+            </section>
+            <section class="panel">
+              <div class="panel__head">
+                <h2>Список клиентов</h2>
+                <div class="panel__hint">все зарегистрированные аккаунты</div>
+              </div>
+              <div id="client-list" class="list"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

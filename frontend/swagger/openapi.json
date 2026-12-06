@@ -1,0 +1,1412 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/appointments/v1/auth/register": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/auth/login": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/auth/logout": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/auth/me": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          }
+        }
+      }
+    },
+    "/api/specialists/v1/specialists": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSpecialist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Specialist"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          }
+        }
+      }
+    },
+    "/api/specialists/v1/specialists/{specialist_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpecialistId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Specialist"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/specialists/v1/specialists/{specialist_id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpecialistId"
+        }
+      ],
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialistStatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Specialist"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/specialists/v1/specialists/{specialist_id}/slots": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpecialistId"
+        }
+      ],
+      "get": {
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "available",
+                "booked"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSlot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Slot"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      }
+    },
+    "/api/specialists/v1/slots/{slot_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SlotId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Slot"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/appointments": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAppointmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/appointments/{appointment_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AppointmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/patients/{patient_reference}/appointments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PatientReference"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/me/appointments": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/me/appointments/{appointment_id}/cancel": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AppointmentId"
+        }
+      ],
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/notifications/v1/appointments/{appointment_id}/notifications": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AppointmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/admin/specialists": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialistList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSpecialist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Specialist"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/admin/specialists/{specialist_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/SpecialistId"
+        }
+      ],
+      "delete": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      },
+      "put": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSpecialist"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Specialist"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/admin/users": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "???????"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "?????? ???????"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      }
+    },
+    "/api/appointments/v1/admin/users/{user_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "delete": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "????????? ????"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "?????? ????????"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "?? ???????"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "????????"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    },
+    "parameters": {
+      "SpecialistId": {
+        "name": "specialist_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      },
+      "SlotId": {
+        "name": "slot_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1
+        }
+      },
+      "AppointmentId": {
+        "name": "appointment_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 15
+        }
+      },
+      "UserId": {
+        "name": "user_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 2
+        }
+      },
+      "PatientReference": {
+        "name": "patient_reference",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "patient-79995554433"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "?????? ???????"
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "????????? ????"
+      },
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "?????? ????????"
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "?? ???????"
+      },
+      "Conflict": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "????????"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "VALIDATION_ERROR"
+              },
+              "message": {
+                "type": "string",
+                "example": "Некорректные данные"
+              }
+            }
+          }
+        }
+      },
+      "OkResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "DeletedResponse": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "example": 5
+          }
+        }
+      },
+      "Specialist": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "display_name": {
+            "type": "string",
+            "example": "Ирина Иванова"
+          },
+          "specialty_code": {
+            "type": "string",
+            "example": "therapist"
+          },
+          "office_code": {
+            "type": "string",
+            "example": "101"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "on_leave",
+              "disabled"
+            ],
+            "example": "active"
+          }
+        }
+      },
+      "NewSpecialist": {
+        "type": "object",
+        "required": [
+          "display_name",
+          "specialty_code",
+          "office_code"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "example": "Ирина Иванова"
+          },
+          "specialty_code": {
+            "type": "string",
+            "example": "therapist"
+          },
+          "office_code": {
+            "type": "string",
+            "example": "101"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "on_leave",
+              "disabled"
+            ],
+            "default": "active"
+          },
+          "with_slots": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "UpdateSpecialist": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "example": "Ирина Иванова"
+          },
+          "specialty_code": {
+            "type": "string",
+            "example": "therapist"
+          },
+          "office_code": {
+            "type": "string",
+            "example": "101"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "on_leave",
+              "disabled"
+            ]
+          }
+        }
+      },
+      "SpecialistStatusUpdate": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "on_leave",
+              "disabled"
+            ]
+          }
+        }
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "specialist_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:00:00Z"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:30:00Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "booked"
+            ],
+            "example": "available"
+          },
+          "appointment_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "NewSlot": {
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:00:00Z"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:30:00Z"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "email": {
+            "type": "string",
+            "example": "patient@example.test"
+          },
+          "full_name": {
+            "type": "string",
+            "example": "Иванов Иван Иванович"
+          },
+          "phone": {
+            "type": "string",
+            "example": "79991234567"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "admin"
+            ],
+            "example": "patient"
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "email",
+          "password",
+          "phone"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "example": "Иванов Иван Иванович"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "patient@example.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "secret123"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+7 999 123-45-67"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "admin@poliklinika.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "admin123"
+          }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "email",
+          "password",
+          "phone"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "example": "Петров Пётр Петрович"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "client@example.test"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "secret123"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+7 999 123-45-68"
+          }
+        }
+      },
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 15
+          },
+          "appointment_reference": {
+            "type": "string",
+            "example": "APPOINTMENT-TEST-001"
+          },
+          "patient_reference": {
+            "type": "string",
+            "example": "patient-79991234567"
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Иванов Иван Иванович"
+          },
+          "patient_phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "79991234567"
+          },
+          "owner_user_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "slot_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "specialty_snapshot": {
+            "type": "string",
+            "nullable": true,
+            "example": "therapist"
+          },
+          "office_snapshot": {
+            "type": "string",
+            "nullable": true,
+            "example": "101"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:00:00Z"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:30:00Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "confirmation_unknown",
+              "cancellation_pending",
+              "rejected",
+              "cancelled"
+            ],
+            "example": "confirmed"
+          }
+        }
+      },
+      "CreateAppointmentRequest": {
+        "type": "object",
+        "required": [
+          "appointment_reference",
+          "slot_id",
+          "patient_name",
+          "patient_phone"
+        ],
+        "properties": {
+          "appointment_reference": {
+            "type": "string",
+            "pattern": "^APPOINTMENT-[A-Z0-9-]{3,40}$",
+            "example": "APPOINTMENT-TEST-001"
+          },
+          "slot_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "patient_name": {
+            "type": "string",
+            "example": "Иванов Иван Иванович"
+          },
+          "patient_phone": {
+            "type": "string",
+            "example": "+7 999 123-45-67"
+          },
+          "patient_reference": {
+            "type": "string",
+            "example": "patient-79991234567"
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 7
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "d259ac9b-80b1-4ee8-8f07-f70a71f77e48"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "AppointmentConfirmed",
+              "AppointmentCancelled"
+            ],
+            "example": "AppointmentConfirmed"
+          },
+          "appointment_id": {
+            "type": "integer",
+            "example": 15
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T09:00:00Z"
+          },
+          "office_code": {
+            "type": "string",
+            "example": "101"
+          },
+          "text": {
+            "type": "string",
+            "example": "Ваша учебная запись подтверждена. Дата, время и кабинет доступны в личном кабинете."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T07:43:27Z"
+          }
+        }
+      },
+      "SpecialistList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Specialist"
+            }
+          }
+        }
+      },
+      "SlotList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          }
+        }
+      },
+      "UserList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          }
+        }
+      },
+      "AppointmentList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Appointment"
+            }
+          }
+        }
+      },
+      "NotificationList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "poliklinika-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:css": "sass scss/main.scss css/main.css --style=compressed",
+    "watch:css": "sass --watch scss/main.scss:css/main.css"
+  },
+  "devDependencies": {
+    "sass": "^1.83.0"
+  }
+}
